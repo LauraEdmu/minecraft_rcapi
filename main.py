@@ -131,6 +131,7 @@ class SummonRequest(RCONRequest):
     nbt_data: dict | None = None
     custom_name: str | None = Field(default=None, max_length=256)
     name_visible: bool = True
+    random_player: bool = False
 
 
 class EffectRequest(RCONRequest):
@@ -254,6 +255,9 @@ def give_item(data: GiveRequest):
 @app.post("/summon", dependencies=[Depends(authenticate)])
 def summon_entity(data: SummonRequest):
     target = data.player or "@a"
+    if data.random_player:
+        target = "@r"
+    
     position = "~ ~ ~" if data.at_player else "~2 ~ ~"
 
     # Copy NBT to avoid modifying the original request data.
